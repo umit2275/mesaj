@@ -30,6 +30,10 @@ returns trigger language plpgsql security definer set search_path = public as $$
 declare
   uname text := lower(coalesce(new.raw_user_meta_data ->> 'username', ''));
 begin
+  -- Bekçi uygulamasının hesapları (aynı projede) Chat X profili oluşturmaz
+  if coalesce(new.raw_user_meta_data ->> 'app', '') = 'bekci' then
+    return new;
+  end if;
   if uname !~ '^[a-z0-9_]{3,20}$' then
     uname := 'u_' || substr(replace(new.id::text, '-', ''), 1, 12);
   end if;
@@ -245,6 +249,10 @@ declare
   uname text := lower(coalesce(new.raw_user_meta_data ->> 'username', ''));
   av smallint := 0;
 begin
+  -- Bekçi uygulamasının hesapları (aynı projede) Chat X profili oluşturmaz
+  if coalesce(new.raw_user_meta_data ->> 'app', '') = 'bekci' then
+    return new;
+  end if;
   if uname !~ '^[a-z0-9_]{3,20}$' then
     uname := 'u_' || substr(replace(new.id::text, '-', ''), 1, 12);
   end if;
